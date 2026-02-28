@@ -1,0 +1,162 @@
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --font-size: 16px;
+
+  /* Retro palette */
+  --old-rose: #d88c9a;
+  --soft-apricot: #f2d0a9;
+  --almond-cream: #f1e3d3;
+  --muted-teal: #99c1b9;
+  --soft-periwinkle: #8e7dbe;
+
+  --background: #f1e3d3;
+  --foreground: #2a2438;
+  --card: #f7efe6;
+  --card-foreground: #2a2438;
+  --popover: #f7efe6;
+  --popover-foreground: #2a2438;
+  --primary: #8e7dbe;
+  --primary-foreground: #f1e3d3;
+  --secondary: #f2d0a9;
+  --secondary-foreground: #2a2438;
+  --muted: #e8d5c0;
+  --muted-foreground: #6b5e7b;
+  --accent: #d88c9a;
+  --accent-foreground: #2a2438;
+  --destructive: #d88c9a;
+  --destructive-foreground: #ffffff;
+  --border: rgba(42, 36, 56, 0.15);
+  --input: transparent;
+  --input-background: #ede0d0;
+  --switch-background: #d4c4b0;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --ring: #8e7dbe;
+  --chart-1: #d88c9a;
+  --chart-2: #99c1b9;
+  --chart-3: #8e7dbe;
+  --chart-4: #f2d0a9;
+  --chart-5: #b8a9d4;
+  --radius: 0px;
+  --sidebar: #f1e3d3;
+  --sidebar-foreground: #2a2438;
+  --sidebar-primary: #8e7dbe;
+  --sidebar-primary-foreground: #f1e3d3;
+  --sidebar-accent: #e8d5c0;
+  --sidebar-accent-foreground: #2a2438;
+  --sidebar-border: rgba(42, 36, 56, 0.15);
+  --sidebar-ring: #8e7dbe;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius));
+  --radius-md: calc(var(--radius));
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius));
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  html {
+    font-size: var(--font-size);
+    image-rendering: pixelated;
+  }
+
+  h1 {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  h4 {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  label {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  button {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  input {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.5;
+  }
+
+  /* Cityscape hue-rotate animation */
+  @keyframes hue-shift {
+    0%, 100% {
+      filter: contrast(1.1) saturate(0.7) brightness(0.85) hue-rotate(0deg);
+    }
+    50% {
+      filter: contrast(1.1) saturate(0.7) brightness(0.85) hue-rotate(5deg);
+    }
+  }
+
+  .cityscape-hue-animation {
+    animation: hue-shift 20s ease-in-out infinite;
+  }
+}
