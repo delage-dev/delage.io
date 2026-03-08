@@ -1,0 +1,1 @@
+This project is a showcase of my work and projects. It is a static website built with Next.js and Tailwind CSS. Use simple, readable, and modern design. Leverage code reuse and best practices. Ensure the code is easy to maintain and update.
