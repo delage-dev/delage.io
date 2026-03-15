@@ -30,11 +30,8 @@ export const navLinks = [
 
 /* ─── Hero ─── */
 export const hero = {
-  // subtitle: "Software Engineer",
   heading: {
     line1: "Lead. Build. Ship.",
-    // line2: "Build.",
-    // line3: "Ship.",
   },
   description:
     "I build intelligent systems—combining AI, scalable backend architecture, and creative engineering to turn ideas into real software.",
@@ -117,24 +114,6 @@ export const education: Education[] = [
     achievements: ["Dean's List (4x)", "Cum Laude"],
     color: palette.mutedTeal,
   },
-];
-
-/* ─── Research ─── */
-export type Paper = {
-  title: string;
-  venue: string;
-  authors: string[];
-  abstract: string;
-  tags: string[];
-  color: string;
-};
-
-export const papers: Paper[] = [];
-
-export const researchStats = [
-  { val: "0", label: "PAPERS" },
-  { val: "0", label: "TOP VENUES" },
-  { val: "0%", label: "BEST IMPROVEMENT" },
 ];
 
 /* ─── Work Experience ─── */
@@ -263,20 +242,6 @@ export const experience: Job[] = [
     color: palette.softPeriwinkle,
   },
 ];
-
-/* ─── Projects ─── */
-export type Project = {
-  name: string;
-  description: string;
-  tech: string[];
-  stars: number;
-  forks: number;
-  github: string;
-  demo?: string;
-  color: string;
-};
-
-export const projects: Project[] = [];
 
 /* ─── Contact ─── */
 export const contactInfo = [

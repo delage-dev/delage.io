@@ -60,7 +60,6 @@ export function Navbar() {
                 >
                     <div className="relative rounded-2xl p-1">
                         <Image
-                            // src="/Delage_Pixelated_no_bg.png"
                             src="/Delage_Pixelated_no_bg.svg"
                             alt="DELAGE"
                             width={64}
@@ -69,9 +68,6 @@ export function Navbar() {
                             priority
                         />
                     </div>
-                    <span className="font-pixel text-[0.8rem] text-[--text-primary] hidden sm:block" style={{ display: "none" }}>
-                        DELAGE
-                    </span>
                 </button>
 
                 {/* Desktop nav */}

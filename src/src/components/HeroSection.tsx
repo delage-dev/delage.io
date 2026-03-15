@@ -62,8 +62,6 @@ export function HeroSection() {
             />
 
             <div className="relative z-10 text-center px-6 max-w-4xl">
-                {/* Subtitle */}
-                {/* Main heading */}
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -110,13 +108,6 @@ export function HeroSection() {
                     className="flex flex-wrap items-center justify-center gap-4"
                 >
                     <button
-                        onClick={() => scrollTo("#projects")}
-                        className="px-6 py-3 bg-[--soft-periwinkle] text-[--almond-cream] border-2 border-[--soft-periwinkle] hover:bg-[#7a6aaa] transition-colors cursor-pointer font-pixel text-[0.55rem]"
-                        style={{ boxShadow: "4px 4px 0px #2a243840", display: "none" }}
-                    >
-                        VIEW PROJECTS
-                    </button>
-                    <button
                         onClick={() => scrollTo("#contact")}
                         className="px-6 py-3 text-[--text-primary] border-2 border-[--text-primary]/30 hover:border-[--old-rose] hover:text-[--old-rose] transition-all cursor-pointer font-pixel text-[0.55rem]"
                         style={{
@@ -144,7 +135,6 @@ export function HeroSection() {
                                 className="px-4 py-2 border-2 font-retro font-bold text-[1.2rem] text-[--text-primary]"
                                 style={{
                                     borderColor: c + "80",
-                                    // background: c + "60",
                                     background: `color-mix(in srgb, ${c} 30%, rgba(255, 255, 255, 0.25))`,
                                     backdropFilter: "blur(8px)",
                                     boxShadow: "0 2px 8px rgba(42, 36, 56, 0.08)",
