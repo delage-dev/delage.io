@@ -1,6 +1,7 @@
 "use client";
 
-import { Award, BookOpen } from "lucide-react";
+import { Award, BookOpen, ArrowRight } from "lucide-react";
+import Link from "next/link";
 import {
     RetroWindow,
     SquareGrid,
@@ -39,8 +40,8 @@ function EducationCard({ edu }: { edu: Education }) {
                 </div>
 
                 {/* Courses & Achievements */}
-                <div className="grid md:grid-cols-2 gap-6">
-                    <div>
+                <div className="grid md:grid-cols-3 gap-6">
+                    <div className="md:col-span-2">
                         <div className="flex items-center gap-2 mb-3">
                             <BookOpen size={13} style={{ color: edu.color }} />
                             <span className="font-pixel text-[0.4rem] text-[--text-muted]">KEY COURSES</span>
@@ -53,22 +54,22 @@ function EducationCard({ edu }: { edu: Education }) {
                             ))}
                         </div>
                     </div>
-                    <div>
-                        <div className="flex items-center gap-2 mb-3">
-                            <Award size={13} style={{ color: edu.color }} />
+                    <div className="text-right">
+                        <div className="flex items-center justify-end gap-2 mb-3">
                             <span className="font-pixel text-[0.4rem] text-[--text-muted]">ACHIEVEMENTS</span>
+                            <Award size={13} style={{ color: edu.color }} />
                         </div>
                         <ul className="space-y-1.5">
                             {edu.achievements.map((a) => (
                                 <li
                                     key={a}
-                                    className="font-retro text-[1rem] text-[--text-muted] flex items-start gap-2"
+                                    className="font-retro text-[1rem] text-[--text-muted] flex items-start justify-end gap-2 text-right"
                                 >
+                                    {a}
                                     <span
                                         className="shrink-0 mt-1.5 w-2 h-2 inline-block"
                                         style={{ background: edu.color }}
                                     />
-                                    {a}
                                 </li>
                             ))}
                         </ul>
@@ -98,6 +99,15 @@ export function EducationSection() {
                     {education.map((edu) => (
                         <EducationCard key={edu.degree} edu={edu} />
                     ))}
+                </div>
+
+                <div className="mt-10 text-center">
+                    <Link
+                        href="/coursework"
+                        className="inline-flex items-center gap-2 px-5 py-2 border-2 border-[--soft-periwinkle] text-[--soft-periwinkle] hover:bg-[--soft-periwinkle] hover:text-[--almond-cream] transition-all font-pixel text-[0.5rem]"
+                    >
+                        VIEW COURSEWORK <ArrowRight size={14} />
+                    </Link>
                 </div>
             </div>
         </section>

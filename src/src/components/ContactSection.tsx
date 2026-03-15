@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
     Mail,
     MapPin,
+    Phone,
     Github,
     Linkedin,
     Twitter,
@@ -23,6 +24,7 @@ import { contactInfo, socialLinks, contactStats } from "@/data/siteData";
 const contactIconMap: Record<string, React.ComponentType<{ size?: number; style?: React.CSSProperties }>> = {
     Mail,
     MapPin,
+    Phone,
 };
 
 const socialIconMap: Record<string, React.ComponentType<{ size?: number }>> = {
@@ -33,13 +35,28 @@ const socialIconMap: Record<string, React.ComponentType<{ size?: number }>> = {
 
 export function ContactSection() {
     const [formData, setFormData] = useState({ name: "", email: "", message: "" });
-    const [sent, setSent] = useState(false);
+    const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setSent(true);
-        setTimeout(() => setSent(false), 3000);
-        setFormData({ name: "", email: "", message: "" });
+        setStatus("sending");
+
+        try {
+            const res = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formData),
+            });
+
+            if (!res.ok) throw new Error();
+
+            setStatus("sent");
+            setFormData({ name: "", email: "", message: "" });
+            setTimeout(() => setStatus("idle"), 3000);
+        } catch {
+            setStatus("error");
+            setTimeout(() => setStatus("idle"), 4000);
+        }
     };
 
     return (
@@ -142,6 +159,10 @@ export function ContactSection() {
                                     style={{
                                         boxShadow: `3px 3px 0px ${stat.color}20`,
                                         backdropFilter: "blur(8px)",
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        alignItems: "center",
+                                        justifyContent: "center",
                                     }}
                                 >
                                     <p className="font-pixel text-[0.9rem] text-[--text-primary]">{stat.value}</p>
@@ -205,11 +226,16 @@ export function ContactSection() {
                                 <button
                                     id="contact-submit"
                                     type="submit"
-                                    className="w-full px-6 py-3 bg-[--soft-periwinkle] text-[--almond-cream] border-2 border-[--soft-periwinkle] flex items-center justify-center gap-2 transition-colors hover:bg-[#7a6aaa] cursor-pointer font-pixel text-[0.5rem]"
+                                    disabled={status === "sending"}
+                                    className="w-full px-6 py-3 bg-[--soft-periwinkle] text-[--almond-cream] border-2 border-[--soft-periwinkle] flex items-center justify-center gap-2 transition-colors hover:bg-[#7a6aaa] cursor-pointer font-pixel text-[0.5rem] disabled:opacity-60 disabled:cursor-not-allowed"
                                     style={{ boxShadow: "4px 4px 0px #2a243820" }}
                                 >
-                                    {sent ? (
+                                    {status === "sending" ? (
+                                        "SENDING..."
+                                    ) : status === "sent" ? (
                                         "MESSAGE SENT!"
+                                    ) : status === "error" ? (
+                                        "FAILED — TRY AGAIN"
                                     ) : (
                                         <>
                                             <Send size={14} />

@@ -4,7 +4,7 @@
 :root {
   /* Retro palette */
   --old-rose: #d88c9a;
-  --soft-apricot: #f2d0a9;
+  --soft-apricot: #c4956a;
   --almond-cream: #f1e3d3;
   --muted-teal: #99c1b9;
   --soft-periwinkle: #8e7dbe;
@@ -30,7 +30,7 @@
 
 /* ─── Base Styles ─── */
 html {
-  font-size: 16px;
+  font-size: 20px;
   image-rendering: pixelated;
   scroll-behavior: smooth;
 }

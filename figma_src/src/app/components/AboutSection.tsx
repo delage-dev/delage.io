@@ -2,9 +2,9 @@ import { RetroWindow, GlitchText, PixelDivider, SquareGrid } from "./RetroEffect
 import { Code, Database, Cloud, Brain } from "lucide-react";
 
 const skills = [
+  { icon: Database, label: "Backend", items: "Python, Node.js", color: "#8e7dbe" },
   { icon: Code, label: "Frontend", items: "React, Next.js, TypeScript, Vue", color: "#d88c9a" },
-  { icon: Database, label: "Backend", items: "Node.js, Go, Python, Rust", color: "#8e7dbe" },
-  { icon: Cloud, label: "Cloud", items: "AWS, GCP, Docker, Kubernetes", color: "#99c1b9" },
+  { icon: Cloud, label: "Cloud", items: "Azure, GCP, Docker", color: "#99c1b9" },
   { icon: Brain, label: "ML/AI", items: "PyTorch, TensorFlow, scikit-learn", color: "#f2d0a9" },
 ];
 
@@ -65,7 +65,7 @@ export function AboutSection() {
               <div
                 key={skill.label}
                 className="p-4 border-2 border-[#2a2438]/10 bg-[#f7efe6dd] hover:border-[#2a2438]/20 transition-colors relative overflow-hidden"
-                style={{ 
+                style={{
                   boxShadow: `3px 3px 0px ${skill.color}30`,
                   backdropFilter: "blur(8px)",
                 }}

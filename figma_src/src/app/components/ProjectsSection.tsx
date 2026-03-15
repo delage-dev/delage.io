@@ -97,7 +97,7 @@ export function ProjectsSection() {
             className="text-[#2a2438]/50 mb-12 max-w-xl"
             style={{ fontFamily: "'VT323', monospace", fontSize: "1.2rem" }}
           >
-            Things I've built in my spare time — from systems tools to web apps.
+            Things I've built in my spare time — stay tuned for updates.
           </p>
         </motion.div>
 
@@ -112,7 +112,7 @@ export function ProjectsSection() {
             >
               <div
                 className="h-full border-2 border-[#2a2438]/10 bg-[#f7efe6dd] hover:border-[#2a2438]/20 transition-colors relative overflow-hidden"
-                style={{ 
+                style={{
                   boxShadow: `4px 4px 0px ${project.color}30`,
                   backdropFilter: "blur(8px)",
                 }}

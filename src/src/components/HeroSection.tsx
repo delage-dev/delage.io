@@ -63,22 +63,6 @@ export function HeroSection() {
 
             <div className="relative z-10 text-center px-6 max-w-4xl">
                 {/* Subtitle */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="flex items-center justify-center gap-3 mb-6"
-                >
-                    <div className="h-px w-8 bg-[--soft-periwinkle]/60" />
-                    <span
-                        className="text-[--soft-periwinkle] tracking-[0.25em] uppercase font-pixel text-[0.5rem]"
-                        style={{ textShadow: "0 1px 3px #f1e3d3aa" }}
-                    >
-                        {hero.subtitle}
-                    </span>
-                    <div className="h-px w-8 bg-[--soft-periwinkle]/60" />
-                </motion.div>
-
                 {/* Main heading */}
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}
@@ -97,10 +81,6 @@ export function HeroSection() {
                         }}
                     >
                         {hero.heading.line1}
-                        <br />
-                        <span className="text-[--soft-periwinkle]">{hero.heading.line2}</span>
-                        <br />
-                        <span className="text-[--old-rose]">{hero.heading.line3}</span>
                     </GlitchText>
                 </motion.div>
 
@@ -117,7 +97,7 @@ export function HeroSection() {
                         boxShadow: "0 4px 20px rgba(42, 36, 56, 0.1)",
                     }}
                 >
-                    <p className="font-retro text-[1.3rem] leading-relaxed text-[--text-primary]/70 max-w-xl mx-auto">
+                    <p className="font-retro text-[1.3rem] leading-relaxed text-[--text-primary]/70 max-w-2xl mx-auto">
                         {hero.description}
                     </p>
                 </motion.div>
@@ -132,7 +112,7 @@ export function HeroSection() {
                     <button
                         onClick={() => scrollTo("#projects")}
                         className="px-6 py-3 bg-[--soft-periwinkle] text-[--almond-cream] border-2 border-[--soft-periwinkle] hover:bg-[#7a6aaa] transition-colors cursor-pointer font-pixel text-[0.55rem]"
-                        style={{ boxShadow: "4px 4px 0px #2a243840" }}
+                        style={{ boxShadow: "4px 4px 0px #2a243840", display: "none" }}
                     >
                         VIEW PROJECTS
                     </button>
@@ -161,10 +141,11 @@ export function HeroSection() {
                         return (
                             <span
                                 key={tech}
-                                className="px-3 py-1.5 border-2 font-retro text-[0.9rem] text-[--text-primary]/70"
+                                className="px-4 py-2 border-2 font-retro font-bold text-[1.2rem] text-[--text-primary]"
                                 style={{
-                                    borderColor: c + "60",
-                                    background: c + "25",
+                                    borderColor: c + "80",
+                                    // background: c + "60",
+                                    background: `color-mix(in srgb, ${c} 30%, rgba(255, 255, 255, 0.25))`,
                                     backdropFilter: "blur(8px)",
                                     boxShadow: "0 2px 8px rgba(42, 36, 56, 0.08)",
                                 }}

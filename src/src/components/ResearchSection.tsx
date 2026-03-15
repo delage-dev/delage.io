@@ -94,7 +94,7 @@ export function ResearchSection() {
                     <SectionLabel color="#8e7dbe">{`// RESEARCH`}</SectionLabel>
                     <SectionHeading>Publications &amp; Research</SectionHeading>
                     <SectionDescription>
-                        My research focuses on distributed systems and applied machine learning.
+                        Stay tuned for upcoming research and publications.
                     </SectionDescription>
                 </motion.div>
 
@@ -107,6 +107,7 @@ export function ResearchSection() {
                     style={{
                         boxShadow: "3px 3px 0px #8e7dbe30",
                         backdropFilter: "blur(8px)",
+                        display: "none",
                     }}
                 >
                     {researchStats.map((s) => (

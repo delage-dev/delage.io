@@ -115,15 +115,15 @@ export function ProjectsSection() {
                     <SectionLabel color="#99c1b9">{`// PROJECTS`}</SectionLabel>
                     <SectionHeading>Open Source &amp; Side Projects</SectionHeading>
                     <SectionDescription>
-                        Things I&apos;ve built in my spare time — from systems tools to web apps.
+                        Things I&apos;ve built in my spare time — stay tuned for updates.
                     </SectionDescription>
                 </motion.div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {/* <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {projects.map((project, i) => (
                         <ProjectCard key={project.name} project={project} index={i} />
                     ))}
-                </div>
+                </div> */}
             </div>
         </section>
     );
