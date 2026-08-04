@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://delage.io"),
   title: "Matt Delage | Software Engineer & Researcher",
   description:
     "Portfolio of Matt Delage — full-stack developer with experience across academia, research labs, and industry. Passionate about distributed systems, machine learning, and building tools people love.",
