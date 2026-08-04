@@ -14,6 +14,12 @@ Here's the loop. You sit down at a café and go **on the air** — you pick the 
 
 We say "on the air" instead of "going live" deliberately. It borrows from broadcast radio: warm, temporary, and unmistakably opt-in. When you leave, you go off the air, and the signal stops. Nothing about your presence is ambient or passive — the app never shares your location because you forgot to turn something off.
 
+The discovery loop runs on presence, not content. When a friend goes on the air, you can get a push — not a like, not a comment, a person at a place. The map is the feed. Venues with several distinct rendezvous happening at once cluster into one marker that expands into the groups beneath it, because a busy place is itself the story. And when there is nothing to show, the map doesn't fake it: we render the city's gathering places — cafés, bars, parks — as quiet branded markers, so an early map reads as possibility rather than emptiness. Tap one and you can schedule a rendezvous there in two taps.
+
+Presence can also be planned. A scheduled rendezvous is a pin in the future: friends can mark themselves as coming before anyone is physically there, and the same one-tap join applies to plans as to live presence.
+
+<Figure src="/blog/rndv/04-scheduled.png" alt="Scheduled rendezvous showing the who's coming list" caption="Plans are pins in the future — friends mark themselves coming before anyone arrives." />
+
 ## A rendezvous has no owner
 
 The single decision that shaped the whole system: **a rendezvous is a shared object with members, not an event with a host.**
@@ -22,21 +28,33 @@ Most social coordination tools inherit the calendar-event model — someone crea
 
 That one choice deleted entire categories of features before they could exist: no host controls, no ownership transfer or "handoff" flows, no kick-and-approve machinery, no orphaned events when the creator flakes. It also dictated the data model, which turned out to be the most load-bearing thing in the app.
 
+It changes how joining feels, too. There is no request-and-wait: if you can see a rendezvous, you can join it, because visibility is the permission. Groups get the same treatment — a club can rally around a place with a group-scoped rendezvous, and a group chat can propose one as a lightweight poll that converts into a real plan when half the group is in. Every yes-vote is join intent, so the moment the poll tips, everyone who said yes is already on the coming list. Nobody herds RSVPs.
+
 <Figure src="/blog/rndv/02-join.png" alt="Joining a rendezvous in one tap" caption="Joining is one tap — your own presence, stamped with the shared rendezvous identity." />
 
 ## Three product rules that became architecture
 
 **1. Location sharing is never automatic.** You can schedule a rendezvous for later, and the app will notice when you arrive at the venue — but it will never flip you on the air by itself. It asks. Even the reminder cadence is gated on a geofence: prompts fire only while you're physically at the venue, and walking away cancels them. Going on the air is a safety-relevant act, so it's always an explicit tap. This stance shows up everywhere in the code as a bright line: the server may auto-*end* things, but nothing may auto-*share*.
 
+That constraint reshaped feature design more than any technical choice. Every "smart" behavior in the app had to be designed as a suggestion: the system can notice you arrived somewhere, and it can never act on that observation for you. An entire class of engagement mechanics — auto-check-ins, ambient presence, "we started sharing because you seemed to be there" — died at the sketch stage, and the app is better for it.
+
 **2. Visibility is union-of-friends.** A private rendezvous is visible to the friends of *any* member — not just the friends of whoever started it. If your friend joins a rendezvous started by a stranger, you can now see it, because your path into it is your friend. That's the socially correct rule, and it's impossible to enforce honestly with client-side filtering. It has to live in the database (more below).
 
 **3. Membership is derived, not stored.** There is no members table. Every person's presence is a row, and rows that share a rendezvous identity — a single `rndv_id` — *are* the rendezvous. Starting fresh mints a new id; joining copies the target's id onto your own new row. "Who's here" is a query, not a synchronized list, so there's no join table to drift out of sync, ever.
+
+And one rule about where a rendezvous can't be loud: members can save private addresses — home, a partner's place — and the app refuses to broadcast wide-audience presence near them. The design detail I like most is that the protection radius is never shown anywhere in the interface. Advertising the exact size of a privacy buffer is a user manual for defeating it.
 
 ## The stack
 
 The app is native SwiftUI on iOS 18, built on the `@Observable` macro pattern. The backend is Supabase — which really means **Postgres, taken seriously**: row-level security policies as the authorization boundary, database functions and triggers for invariants, `pg_cron` for server-side sweeps, realtime change feeds for the live map, and Deno edge functions for the few things that need server-side secrets (push delivery, receipt verification, content moderation). The map is MapLibre with hand-authored styles, presence gets a lock-screen Live Activity via ActivityKit, pushes go through APNs, and membership runs on StoreKit 2.
 
-A backend that is "just Postgres" sounds like a shortcut. Configured this way it's the opposite: the client is treated as an untrusted renderer, and every row it can read is a row policy said it could read. The rest of this post is four places where that philosophy — and the product rules above — turned into real engineering.
+A backend that is "just Postgres" sounds like a shortcut. Configured this way it's the opposite: the client is treated as an untrusted renderer, and every row it can read is a row policy said it could read.
+
+The quiet win of this shape is everything it removes: there is no application server to scale, patch, or wake up for. The realtime feed is the database's replication stream; scheduled work is a cron table; the security model lives in the schema, where migrations can test it like any other code. A tiny team's product lives and dies by how much infrastructure it doesn't run.
+
+Presence also lives on the lock screen. An ActivityKit Live Activity shows the venue, the elapsed or remaining time, and the red on-air pulse in the Dynamic Island — and flips to "stepped away" during the exit-grace window described below. It's the honest-state principle at a glance: whatever the system currently believes about your presence, you can see it without opening the app.
+
+The rest of this post is four places where that philosophy — and the product rules above — turned into real engineering.
 
 ## Deep dive 1: visibility as row-level security
 
@@ -49,6 +67,8 @@ Two hard-won lessons from running RLS as the security boundary:
 - **Policy performance is a real discipline.** A function like `auth.uid()` called bare inside a policy gets re-evaluated *per row*; wrapped in a subselect, Postgres hoists it to a once-per-statement init plan. The predicate's truth is identical — the scan cost is not, and at map scale the difference is visible. We learned to treat this as a convention with an automated lint sweep, because it regressed every single time someone added policies from memory.
 - **Derived membership makes the policy honest.** Because membership *is* the set of rows sharing an id, the policy's subquery is always current. There's no cached member list to invalidate when someone leaves.
 
+The pattern generalizes well past presence. Blocking someone is a pair-wise wall enforced in the same layer, in both directions. Suspended accounts drop out of every read without a single client change. Even "this post is public now" is a flag only the server's moderation path may flip. When someone asks what RNDV's backend does, the honest answer is: it decides what is true and who is allowed to know it. Everything else is delivery.
+
 ## Deep dive 2: geofencing and the exit-grace window
 
 A presence should end when you actually leave the venue. GPS disagrees: sitting at a table indoors, your reported position can wander across the street and back.
@@ -56,6 +76,8 @@ A presence should end when you actually leave the venue. GPS disagrees: sitting 
 The first half of the answer is category-based radii. A café or bar gets a tight ~100m geofence; a museum or gym gets 250m; a stadium 750m; a park, beach, or airport 1500m — plus a small fixed buffer on the exit gate to absorb jitter (iOS circular regions already have built-in hysteresis, so the buffer only needs to cover noise, not indecision).
 
 The second half is refusing to make exits instant. Crossing the fence starts a **five-minute grace window**, not an ending. You get a local notification — *did you leave?* — with two buttons: still here, or end it. Walk back in and the grace cancels silently. The moment grace starts is persisted on the presence row itself, so if iOS kills the app mid-window, relaunch recovers the countdown instead of leaving a ghost pin on your friends' maps. While grace is running, the lock-screen Live Activity flips from "ON THE AIR" to "STEPPED AWAY" with a countdown — same information, honest state.
+
+Scheduled rendezvous get the same jitter-aware treatment in reverse. A plan's pin doesn't vanish the instant its start time passes — it enters a grace window of its own, dimmed and labeled honestly, extended while the planner is actually standing at the venue, and swept by a server job once the window truly closes. Arriving at your own plan's venue registers a geofence entry that offers the conversion from plan to presence — a notification with a button, never a conversion performed on your behalf.
 
 <Figure src="/blog/rndv/03-onair.png" alt="On the air screen with live session controls" caption="On the air: session controls, optional auto-end timer, and the people who joined you." />
 
@@ -72,7 +94,9 @@ The overhaul had four parts:
 3. **Viewport-bounded queries.** The map fetches what the camera can see (plus margin), capped, via database RPCs — with one exception baked in: your *own* rows always come back regardless of where the camera is, because your own presence drives timers and geofences, not just pixels.
 4. **A cold-start snapshot.** The last known map state is cached on disk and painted synchronously at launch — expired presences stripped first — then the live fetch replaces it. Stale-while-revalidate, applied to a map.
 
-The result holds up at hundreds of concurrent presences on mid-tier hardware, with a documented escape hatch (GPU symbol layers) we haven't needed yet.
+Two details in that list carried most of the win. Identity had to be a content fingerprint — any field change mints a new identity, so a pin re-renders exactly when its data changes and never otherwise; get that wrong in one direction and you have stale pins, in the other and every heartbeat kills the animations again. And every debounced pathway got its own coalescer instance, because a trailing-edge debounce is only safe when everything it swallows is interchangeable — sharing one across call sites with different payloads is a correctness bug wearing a performance costume.
+
+The result holds up at hundreds of concurrent presences on mid-tier hardware. The other lesson was where we stopped: GPU symbol-layer rendering — moving pins out of the view hierarchy entirely — is the documented next step if concurrency grows another order of magnitude. Knowing where the current architecture runs out, and writing that down instead of building it, is performance work too.
 
 ## Deep dive 4: one push pipeline, one definition of "unread"
 
@@ -84,6 +108,8 @@ The subtle bug worth sharing is the app icon badge. The badge number is set from
 
 Mute semantics got the same single-definition treatment: muting a thread means *silence, not hide*. A muted thread sends no pushes, but it still counts as unread and still shows its badge in-app. One row in one table, checked in exactly one place in the delivery pipeline.
 
+The same discipline — resolve state through one narrow, purpose-built query — fixed a subtler bug: chat invite pills. An invite links to a rendezvous; when that rendezvous ends and the privacy rules make its rows invisible to you, a naive pill stays "on the air" forever, because it can no longer see the row that would tell it otherwise. The fix is a tiny server function that exposes only lifecycle facts — active, ended, cancelled — past the visibility rules, and nothing else. Pills now age gracefully into "ended yesterday" instead of lying.
+
 ## What shipped
 
 It would have been easy to stop at the demo: map, pins, chat, done. What actually shipped is a production system, and most of the work lives in the unglamorous layer that makes an app shippable rather than showable:
@@ -92,7 +118,10 @@ It would have been easy to stop at the demo: map, pins, chat, done. What actuall
 - **Real account deletion** — an in-app flow that cascades through every table that references the user, purges storage, and removes the auth record, in one transaction.
 - **A migrations discipline** — every schema change is a versioned SQL migration with conventions (and automated tests for the policies that carry the privacy model).
 - **Subscription infrastructure** — server-verified StoreKit receipts and App Store server notifications drive a server-owned entitlement flag; the client can render membership state but never grant it.
-- **The long tail** — push token hygiene, CDN cache-control for media egress, crash triage, CI, a screenshot pipeline for the App Store listing.
+- **A CDN egress diet** — every image is downscaled on device before upload, every storage path is immutable and cached for a year, and story video is re-encoded to 720p before it leaves the phone. Media egress was our first surprise bill; making caching a property of the schema — new content always means a new path, so nothing is ever revalidated — turned it into a rounding error.
+- **The long tail** — push token hygiene, crash triage, CI, a scripted seeding-capture-composite pipeline for the App Store screenshots (including the ones in this post).
+
+If you're building something in this shape, the three ideas I'd steal are the ones that kept paying rent: derive membership instead of storing it, make the database the only authority on privacy, and never let the system share a human's location on its own.
 
 RNDV is **under App Store review at the time of writing**. If the idea of a map where your friends are findable in the real world appeals to you, you can follow along at [clubrndv.com](https://clubrndv.com).
 
