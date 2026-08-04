@@ -386,7 +386,7 @@ export default function CourseworkPage() {
             Back
           </Link>
           <span className="font-pixel text-[0.5rem] text-[--text-faint]">
-            {/* // COURSEWORK */}
+            {"// COURSEWORK"}
           </span>
         </div>
       </div>
