@@ -26,6 +26,7 @@ export const navLinks = [
   { label: "Work", href: "#work" },
   { label: "Education", href: "#education" },
   { label: "Coursework", href: "/coursework" },
+  { label: "Blog", href: "/blog" },
 ] as const;
 
 /* ─── Hero ─── */

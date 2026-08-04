@@ -142,3 +142,11 @@ body {
 .cursor-blink {
   animation: cursor-blink 1s ease-in-out infinite;
 }
+
+/* ─── Blog ─── */
+pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
