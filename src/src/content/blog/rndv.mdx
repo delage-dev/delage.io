@@ -48,7 +48,7 @@ And one rule about where a rendezvous can't be loud: members can save private ad
 
 The app is native SwiftUI on iOS 18, built on the `@Observable` macro pattern. The backend is Supabase — which really means **Postgres, taken seriously**: row-level security policies as the authorization boundary, database functions and triggers for invariants, `pg_cron` for server-side sweeps, realtime change feeds for the live map, and Deno edge functions for the few things that need server-side secrets (push delivery, receipt verification, content moderation). The map is MapLibre with hand-authored styles, presence gets a lock-screen Live Activity via ActivityKit, pushes go through APNs, and membership runs on StoreKit 2.
 
-A backend that is "just Postgres" sounds like a shortcut. Configured this way it's the opposite: the client is treated as an untrusted renderer, and every row it can read is a row policy said it could read.
+A backend that is "just Postgres" sounds like a shortcut. Configured this way it's the opposite: the client is treated as an untrusted renderer, and every row it can read is a row a policy said it could read.
 
 The quiet win of this shape is everything it removes: there is no application server to scale, patch, or wake up for. The realtime feed is the database's replication stream; scheduled work is a cron table; the security model lives in the schema, where migrations can test it like any other code. A tiny team's product lives and dies by how much infrastructure it doesn't run.
 

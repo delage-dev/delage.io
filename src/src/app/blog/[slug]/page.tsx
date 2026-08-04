@@ -33,6 +33,7 @@ export async function generateMetadata({
       description: meta.summary,
       images: [meta.hero],
       type: "article",
+      siteName: "Matt Delage",
     },
   };
 }
